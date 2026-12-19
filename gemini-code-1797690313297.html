@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Onizuka Autoparts - Attendance System</title>
+    <!-- Tailwind CSS & Font Awesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        onizuka: {
+                            dark: '#0B101B',
+                            card: '#0F172A',
+                            accent: '#D32F2F',
+                            bright: '#FF2A2A',
+                            green: '#10B981',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Share+Tech+Mono&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .digital-clock { font-family: 'Share Tech Mono', monospace; }
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="bg-[#F8FAFC] min-h-screen text-slate-800 flex justify-center pb-8">
+    <!-- Main Mobile Container -->
+    <div class="w-full max-w-md bg-[#F8FAFC] min-h-screen relative flex flex-col px-4 pt-3">
+        
+        <!-- Browser Top Bar Mockup -->
+        <div class="flex items-center justify-between py-2 mb-3 px-1">
+            <button class="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-600 hover:bg-slate-50">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="text-sm font-semibold text-slate-600 tracking-wide">onizuka-autoparts.github.io</div>
+            <button class="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-600 hover:bg-slate-50">
+                <i class="fa-solid fa-bars text-lg"></i>
+            </button>
+        </div>
+
+        <!-- TOP CARD: BRANDING & TIME -->
+        <div class="bg-white rounded-[28px] p-5 shadow-sm border border-slate-100 mb-4 flex flex-col items-center">
+            <div class="flex items-center gap-4 w-full mb-5">
+                <div class="relative w-16 h-16 rounded-full overflow-hidden border-2 border-red-500 shadow-md flex-shrink-0 bg-slate-900">
+                    <img id="logoImg" src="logo.png" alt="Onizuka Logo" class="w-full h-full object-cover" onerror="this.src='https://i.imgur.com/8NStmBq.png';">
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-xl text-slate-900 tracking-tight leading-tight">ONIZUKA AUTOPARTS</h1>
+                    <p class="text-[10px] font-bold text-red-600 tracking-wider uppercase">ATTENDANCE SYSTEM</p>
+                </div>
+            </div>
+
+            <!-- Jam Digital Real-Time -->
+            <div class="w-full max-w-[240px] bg-[#0B1220] rounded-2xl py-3 px-4 shadow-[0_4px_12px_rgba(0,0,0,0.15)] text-center mb-3 border border-slate-800">
+                <div id="clock" class="digital-clock text-2xl font-bold text-emerald-400 tracking-wider">00.00.00</div>
+            </div>
+
+            <!-- Tombol Admin Panel -->
+            <button onclick="toggleAdminModal()" class="w-full max-w-[240px] bg-red-600 hover:bg-red-700 active:scale-95 transition text-white font-bold text-xs tracking-wider uppercase py-3 rounded-2xl shadow-md flex items-center justify-center gap-2">
+                <i class="fa-solid fa-lock text-[10px]"></i> ADMIN PANEL
+            </button>
+        </div>
+
+        <!-- MIDDLE CARD: TOTAL PAYROLL -->
+        <div class="bg-[#0B1220] rounded-[28px] p-5 text-white shadow-lg mb-4 relative overflow-hidden">
+            <div class="absolute -right-10 -bottom-10 opacity-10 text-[120px] font-bold">¥</div>
+            <p class="text-[10px] font-bold text-slate-400 tracking-wider uppercase mb-1">TOTAL PAYROLL</p>
+            <h2 id="totalPayroll" class="text-3xl font-extrabold tracking-tight">Rp 0</h2>
+        </div>
+
+        <!-- CATEGORY TABS (ROLE FILTERS) -->
+        <div class="flex gap-2 overflow-x-auto pb-3 mb-4 scroll-smooth">
+            <button onclick="filterRole('ALL')" id="tab-ALL" class="role-tab flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold border bg-red-600 text-white border-red-600 shadow-sm transition">
+                ALL <span id="count-ALL" class="ml-1 opacity-80">0</span>
+            </button>
+            <button onclick="filterRole('OWNER')" id="tab-OWNER" class="role-tab flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold border bg-white text-slate-600 border-slate-200 hover:border-slate-300 transition">
+                OWNER <span id="count-OWNER" class="ml-1 text-red-500">0</span>
+            </button>
+            <button onclick="filterRole('MANAGER')" id="tab-MANAGER" class="role-tab flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold border bg-white text-slate-600 border-slate-200 hover:border-slate-300 transition">
+                MANAGER <span id="count-MANAGER" class="ml-1 text-blue-500">0</span>
+            </button>
+            <button onclick="filterRole('EXPERT')" id="tab-EXPERT" class="role-tab flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold border bg-white text-slate-600 border-slate-200 hover:border-slate-300 transition">
+                EXPERT <span id="count-EXPERT" class="ml-1 text-amber-500">0</span>
+            </button>
+            <button onclick="filterRole('NOVICE')" id="tab-NOVICE" class="role-tab flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold border bg-white text-slate-600 border-slate-200 hover:border-slate-300 transition">
+                NOVICE <span id="count-NOVICE" class="ml-1 text-purple-500">0</span>
+            </button>
+            <button onclick="filterRole('RECRUIT')" id="tab-RECRUIT" class="role-tab flex-shrink-0 px-4 py-2 rounded-xl text-xs font-bold border bg-white text-slate-600 border-slate-200 hover:border-slate-300 transition">
+                RECRUIT <span id="count-RECRUIT" class="ml-1 text-slate-500">0</span>
+            </button>
+        </div>
+
+        <!-- SEARCH BAR -->
+        <div class="relative mb-4">
+            <span class="absolute inset-y-0 left-4 flex items-center text-slate-400">
+                <i class="fa-solid fa-magnifying-glass text-sm"></i>
+            </span>
+            <input type="text" id="searchInput" oninput="searchEmployees()" placeholder="Cari karyawan..." class="w-full bg-white border border-slate-200 rounded-2xl py-3.5 pl-11 pr-4 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 shadow-sm transition">
+        </div>
+
+        <!-- EMPLOYEE LIST -->
+        <div id="employeeList" class="space-y-3 flex-grow pb-16">
+            <!-- Data karyawan di-render via JavaScript -->
+        </div>
+
+        <!-- BOTTOM NAV BAR MOCKUP -->
+        <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-full max-w-[360px] bg-white rounded-2xl shadow-lg border border-slate-100 py-3 px-6 flex items-center justify-between">
+            <button class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-chevron-left text-lg"></i></button>
+            <button class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-arrow-up-from-bracket text-lg"></i></button>
+            <button class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-rotate-right text-lg"></i></button>
+            <button class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-compass text-lg"></i></button>
+        </div>
+
+        <!-- ADMIN MODAL (TAMBAH DATA) -->
+        <div id="adminModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl flex flex-col relative max-h-[90vh] overflow-y-auto">
+                <button onclick="toggleAdminModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+                <h3 class="font-bold text-lg text-slate-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-user-gear text-red-600"></i> Admin Panel</h3>
+                
+                <form id="employeeForm" onsubmit="addEmployee(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">NAMA KARYAWAN</label>
+                        <input type="text" id="empName" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm focus:ring-1 focus:ring-red-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">JABATAN</label>
+                        <select id="empRole" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm focus:ring-1 focus:ring-red-500 focus:outline-none">
+                            <option value="OWNER">OWNER</option>
+                            <option value="MANAGER">MANAGER</option>
+                            <option value="EXPERT">EXPERT</option>
+                            <option value="NOVICE">NOVICE</option>
+                            <option value="RECRUIT">RECRUIT</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">PAYROLL / GAJI (Rp)</label>
+                        <input type="number" id="empSalary" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-sm focus:ring-1 focus:ring-red-500 focus:outline-none">
+                    </div>
+                    <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl text-sm transition">TAMBAH KARYAWAN</button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Data Default Awal
+        let employees = JSON.parse(localStorage.getItem('onizuka_employees')) || [
+            { id: 1, name: "Lerry Andika", role: "MANAGER", salary: 2500000 },
+            { id: 2, name: "Osvora G Matsumoto", role: "OWNER", salary: 5000000 },
+            { id: 3, name: "Ellen Al-Kazem", role: "EXPERT", salary: 3000000 },
+            { id: 4, name: "Piero ONZK", role: "EXPERT", salary: 2000000 },
+            { id: 5, name: "Greisyyyy", role: "NOVICE", salary: 1500000 },
+            { id: 6, name: "Rico Autoparts", role: "RECRUIT", salary: 653000 }
+        ];
+
+        let currentFilter = 'ALL';
+
+        // Jam Digital Otomatis
+        function updateClock() {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            document.getElementById('clock').textContent = `${pad(now.getHours())}.${pad(now.getMinutes())}.${pad(now.getSeconds())}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Hitung Total Gaji & Jumlah Role
+        function updateStats() {
+            let filtered = employees;
+            if (currentFilter !== 'ALL') {
+                filtered = employees.filter(e => e.role === currentFilter);
+            }
+
+            const total = employees.reduce((sum, e) => sum + e.salary, 0);
+            document.getElementById('totalPayroll').textContent = `Rp ${total.toLocaleString('id-ID')}`;
+
+            // Update Counts
+            document.getElementById('count-ALL').textContent = employees.length;
+            ['OWNER', 'MANAGER', 'EXPERT', 'NOVICE', 'RECRUIT'].forEach(role => {
+                const count = employees.filter(e => e.role === role).length;
+                document.getElementById(`count-${role}`).textContent = count;
+            });
+        }
+
+        // Render List Karyawan
+        function renderEmployees() {
+            const container = document.getElementById('employeeList');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            container.innerHTML = '';
+
+            let filtered = employees;
+            if (currentFilter !== 'ALL') {
+                filtered = filtered.filter(e => e.role === currentFilter);
+            }
+            if (search) {
+                filtered = filtered.filter(e => e.name.toLowerCase().includes(search));
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-slate-400 text-sm">Tidak ada karyawan ditemukan</div>`;
+                return;
+            }
+
+            filtered.forEach(e => {
+                const initial = e.name.charAt(0).toUpperCase();
+                const roleColors = {
+                    OWNER: 'text-red-600 bg-red-50 border-red-200',
+                    MANAGER: 'text-blue-600 bg-blue-50 border-blue-200',
+                    EXPERT: 'text-amber-600 bg-amber-50 border-amber-200',
+                    NOVICE: 'text-purple-600 bg-purple-50 border-purple-200',
+                    RECRUIT: 'text-slate-600 bg-slate-50 border-slate-200'
+                };
+
+                const card = `
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between hover:shadow-md transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-base shadow-inner border border-slate-200">
+                                ${initial}
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 text-sm">${e.name}</h4>
+                                <div class="flex items-center gap-2 mt-0.5">
+                                    <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md border ${roleColors[e.role] || 'text-slate-600'}">${e.role}</span>
+                                    <span class="text-xs text-slate-500 font-medium">Rp ${e.salary.toLocaleString('id-ID')}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="deleteEmployee(${e.id})" class="text-slate-300 hover:text-red-500 p-2 transition">
+                            <i class="fa-solid fa-trash-can text-sm"></i>
+                        </button>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+            updateStats();
+        }
+
+        // Filter Role
+        function filterRole(role) {
+            currentFilter = role;
+            document.querySelectorAll('.role-tab').forEach(tab => {
+                tab.classList.remove('bg-red-600', 'text-white', 'border-red-600');
+                tab.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
+            });
+            const activeTab = document.getElementById(`tab-${role}`);
+            activeTab.classList.add('bg-red-600', 'text-white', 'border-red-600');
+            activeTab.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
+            renderEmployees();
+        }
+
+        // Search Karyawan
+        function searchEmployees() {
+            renderEmployees();
+        }
+
+        // Modal Admin Toggle
+        function toggleAdminModal() {
+            const modal = document.getElementById('adminModal');
+            modal.classList.toggle('hidden');
+        }
+
+        // Tambah Karyawan
+        function addEmployee(e) {
+            e.preventDefault();
+            const name = document.getElementById('empName').value;
+            const role = document.getElementById('empRole').value;
+            const salary = parseInt(document.getElementById('empSalary').value);
+
+            const newEmp = {
+                id: Date.now(),
+                name,
+                role,
+                salary
+            };
+
+            employees.push(newEmp);
+            localStorage.setItem('onizuka_employees', JSON.stringify(employees));
+            document.getElementById('employeeForm').reset();
+            toggleAdminModal();
+            renderEmployees();
+        }
+
+        // Hapus Karyawan
+        function deleteEmployee(id) {
+            if (confirm("Hapus karyawan dari daftar?")) {
+                employees = employees.filter(e => e.id !== id);
+                localStorage.setItem('onizuka_employees', JSON.stringify(employees));
+                renderEmployees();
+            }
+        }
+
+        // Load awal
+        renderEmployees();
+    </script>
+</body>
+</html>
